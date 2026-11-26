@@ -291,13 +291,17 @@ $titelRuimte = $r === 'gedeeld' ? 'Gedeelde documenten' : ($wzk ? 'Documenten va
 				$naam = trim($w->achternaam . ', ' . trim($w->voornaam . ' ' . $w->tussenvoegsels), ', ');
 				// Actief of niet-actief, met dezelfde grens als in het WAS (zie Document::isActief).
 				// De omschrijving van de status (bijv. "uitgeschreven") staat in de tooltip.
-				$actief = Document::isActief($w); ?>
-				<tr<?= $actief ? '' : ' class="text-muted"' ?>>
+				// Verwijderd (delind = 'j') gaat voor: die ziet alleen de beheerder.
+				$actief     = Document::isActief($w);
+				$verwijderd = Document::isVerwijderd($w); ?>
+				<tr<?= $actief && !$verwijderd ? '' : ' class="text-muted"' ?>>
 					<td><?= (int)$w->id ?></td>
 					<td class="text-left"><?= h($naam) ?></td>
-					<td class="text-center" title="<?= h(Tools::getStatusOms($w->status)) ?>"><?= $actief
-						? '<span class="badge badge-success">actief</span>'
-						: '<span class="badge badge-secondary">niet-actief</span>' ?></td>
+					<td class="text-center" title="<?= h(Tools::getStatusOms($w->status)) ?>"><?= $verwijderd
+						? '<span class="badge badge-danger">verwijderd</span>'
+						: ($actief
+							? '<span class="badge badge-success">actief</span>'
+							: '<span class="badge badge-secondary">niet-actief</span>') ?></td>
 					<td class="text-center"><?= $n ?: '' ?></td>
 				</tr>
 			<?php endforeach; ?>
@@ -322,6 +326,10 @@ $titelRuimte = $r === 'gedeeld' ? 'Gedeelde documenten' : ($wzk ? 'Documenten va
 <?php else: /* ====================== GEDEELD OF ÉÉN WERKZOEKENDE ====================== */ ?>
 
 	<h4 class="mb-2"><?= h($titelRuimte) ?><?= uitleg_knop($r === 'gedeeld' ? 'doc5' : 'doc1') ?></h4>
+	<?php if ($wzk && Document::isVerwijderd($wzk)): /* alleen de beheerder komt hier */ ?>
+		<p class="mb-2"><span class="badge badge-danger">verwijderd</span>
+			<?= h($wzkNaam) ?> is uit het WAS verwijderd. Alleen de beheerder ziet deze documenten nog.</p>
+	<?php endif; ?>
 	<p class="text-muted mb-3">
 		<?php if ($r === 'gedeeld'): ?>
 			Deze documenten zijn te zien voor alle coördinatoren. Alleen wie een document heeft toegevoegd, kan het verwijderen of een andere naam geven.

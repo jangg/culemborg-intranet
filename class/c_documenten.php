@@ -356,13 +356,18 @@ class Document
 
 	/* De werkzoekende met dit werkzkd.id, of null als die niet (meer) bestaat.
 	   Werkzoekende('id') vindt alleen werkzoekenden die niet als verwijderd
-	   zijn gemarkeerd. */
+	   zijn gemarkeerd. De beheerder krijgt ook een verwijderde werkzoekende
+	   (person.delind = 'j'), zodat hij diens documenten nog kan zien en opruimen. */
 	public static function werkzoekende (?int $wzkId): ?Werkzoekende
 	{
 		static $cache = [];
 		if (!$wzkId) return null;
 		if (!array_key_exists($wzkId, $cache)) {
 			$wzk = new Werkzoekende('id', $wzkId);
+			if (!$wzk->id && heeft_recht('beheerder')) {
+				// readAllWerkzoekendeWithId geeft de rij ook bij delind = 'j' (of false)
+				$wzk = new Werkzoekende((new Werkzoekende())->readAllWerkzoekendeWithId($wzkId));
+			}
 			$cache[$wzkId] = $wzk->id ? $wzk : null;
 		}
 		return $cache[$wzkId];
@@ -370,10 +375,22 @@ class Document
 
 	/* De werkzoekenden die deze gebruiker in Documenten ziet, op achternaam:
 	   met recht documenten_werkzoekenden (C) alle, met documenten_eigen (B)
-	   alleen de werkzoekenden die hij als maatje begeleidt, anders geen. */
+	   alleen de werkzoekenden die hij als maatje begeleidt, anders geen.
+	   Verwijderde werkzoekenden (person.delind = 'j') ziet alleen de beheerder;
+	   Werkzoekende_coll laat ze voor alle anderen al weg. */
 	public static function werkzoekendenVoor (int $userId): array
 	{
 		$volgorde = [['person.achternaam', 'ASC']];
+		if (heeft_recht('beheerder')) {
+			// getAllWerkzoekenden: alle werkzoekenden, ook de verwijderde (op id),
+			// daarna hier op achternaam en voornaam gezet, zoals de lijst voor de anderen.
+			$coll = new Werkzoekende_coll();
+			$coll->getAllWerkzoekenden();
+			$lijst = $coll->werkzoekendeColl;
+			usort($lijst, fn($a, $b) => strcasecmp($a->achternaam, $b->achternaam)
+				?: strcasecmp($a->voornaam, $b->voornaam));
+			return $lijst;
+		}
 		if (heeft_recht('documenten_werkzoekenden')) {
 			$coll = new Werkzoekende_coll([], $volgorde);
 		} else {
@@ -392,6 +409,13 @@ class Document
 	public static function isActief (Werkzoekende $w): bool
 	{
 		return (int)$w->status <= 599;
+	}
+
+	/* Is deze werkzoekende verwijderd (person.delind = 'j')? Alleen de
+	   beheerder krijgt zulke werkzoekenden te zien (zie werkzoekendenVoor). */
+	public static function isVerwijderd (Werkzoekende $w): bool
+	{
+		return $w->delind === 'j';
 	}
 
 	/* "Voornaam tussenvoegsels Achternaam" van een User, Maatje of Werkzoekende. */
