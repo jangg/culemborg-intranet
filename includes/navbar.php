@@ -61,6 +61,7 @@ $canDocs       = heeft_recht('documenten_gedeeld') || heeft_recht('documenten_ei
 					<div class="dropdown-divider"></div>
 					<a class="dropdown-item" href="/bijeenkomsten.php">Bijeenkomsten</a>
 					<a class="dropdown-item" href="/systeem.php">Systeem</a>
+					<a class="dropdown-item" href="/kersteffect.php">Kersteffect</a>
 					<?php endif; ?>
 				   </div>
 				</li>

@@ -48,6 +48,8 @@ class Instelling
 		'doc_max_mb'     => '10',
 		'doc_quotum_mb'  => '100',		// per persoon: wat iemand bij werkzoekenden toevoegt
 		'doc_gedeeld_mb' => '4096',		// de gedeelde map in totaal (4 GB)
+		'kerst_van'      => '',			// kersteffect op de homepage: eerste dag (JJJJ-MM-DD)
+		'kerst_tot'      => '',			// en laatste dag; leeg = uit (dec 2026)
 	];
 
 	/* Deze soorten komen er NOOIT in, ook niet als de beheerder ze invult:
@@ -80,6 +82,18 @@ class Instelling
 		// REPLACE INTO: bestaat de sleutel al, dan wordt de regel vervangen
 		$stmt = $connection->prepare("REPLACE INTO instelling (sleutel, waarde) VALUES (:s, :w)");
 		$stmt->execute([':s' => $sleutel, ':w' => $waarde]);
+	}
+
+	/* Kersteffect op de homepage (dec 2026): aan vanaf kerst_van tot en met kerst_tot.
+	   Datums als JJJJ-MM-DD kun je gewoon als tekst vergelijken: '2026-12-01' < '2027-01-06'.
+	   $vandaag kun je meegeven om te testen; anders geldt de datum van vandaag. */
+	public static function kerstActief (?string $vandaag = null): bool
+	{
+		$van = self::get('kerst_van');
+		$tot = self::get('kerst_tot');
+		if ($van === '' || $tot === '') return false;
+		$vandaag ??= date('Y-m-d');
+		return $van <= $vandaag && $vandaag <= $tot;
 	}
 
 	/* De toegestane extensies als array, bijvoorbeeld ['pdf', 'docx']. */

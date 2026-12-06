@@ -1,0 +1,32 @@
+/* Kersteffect op de homepage (dec 2026).
+   home.php laadt dit bestand alleen tussen de datums die de beheerder
+   instelt bij Beheer > Kersteffect (Instelling::kerstActief()). */
+
+/* Winterse achtergrondkleur in plaats van de gewone (zie mystyle.css) */
+.bodystyle.kerst {
+	background-color: #81a3bf;
+}
+
+/* Vallende sneeuw: drie lagen sneeuwvlokken over de hele pagina.
+   pointer-events: none zorgt dat je er gewoon doorheen kunt klikken. */
+.snow {
+	position: fixed;
+	pointer-events: none;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 100vh;
+	background: none;
+	background-image: url('https://s3-eu-west-1.amazonaws.com/static-ressources/s1.png'),
+	                  url('https://s3-eu-west-1.amazonaws.com/static-ressources/s2.png'),
+	                  url('https://s3-eu-west-1.amazonaws.com/static-ressources/s3.png');
+	z-index: 100;
+	animation: snow 10s linear infinite;
+}
+
+@keyframes snow {
+	0%   { background-position: 0px 0px, 0px 0px, 0px 0px; }
+	50%  { background-position: 500px 500px, 100px 200px, -100px 150px; }
+	100% { background-position: 500px 1000px, 200px 400px, -100px 300px; }
+}

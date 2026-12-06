@@ -3,6 +3,7 @@ include_once "config.php";
 include_once "class/c_user.php";
 include_once "class/c_newsitem_coll.php";
 include_once "class/c_postit.php";
+include_once "class/c_documenten.php";	// Instelling, voor het kersteffect
 
 function getPostits ()
 {
@@ -139,6 +140,7 @@ $newsMsgs = getMsgs(10, $curr_user->voornaam);
 $postits = getPostits ();
 
 ?>
+<?php $kerst = Instelling::kerstActief(); ?>
 <!DOCTYPE HTML>
 <html lang="nl-NL">
 
@@ -151,56 +153,15 @@ $postits = getPostits ();
 	<link href='https://fonts.googleapis.com/css?family=Josefin+Sans:300,400,600' rel='stylesheet' type='text/css'>
 	<link href='https://fonts.googleapis.com/css?family=Parisienne' rel='stylesheet' type='text/css'>
 
+	<?php if ($kerst): /* kersteffect: in te stellen via Beheer > Kersteffect (dec 2026) */ ?>
+	<link href="css/kerst.css" rel="stylesheet" type="text/css">
+	<?php endif; ?>
 </head>
-	<!-- <body class="bodystyle" style="background-color: #81a3bf; font-size: 16px;"> -->
-	<body class="bodystyle">	
+	<body class="bodystyle<?= $kerst ? ' kerst' : '' ?>">
 	<main style="position: relative;">
 		<div class="scroll-down"></div>
 		
 		<?php include "includes/navbar.php"; ?>
- 		<style>
- // 		.editor-stage .snow {
- // 		  height: 50px;
- // 		  background: #fff;
- // 		}
- // 		.snow{
- // 		  position:fixed;
- // 		  pointer-events:none;
- // 		  top:0;
- // 		  left:0;
- // 		  right:0;
- // 		  bottom:0;
- // 		  height:100vh;
- // 		  background: none;
- // 		  background-image: url('https://s3-eu-west-1.amazonaws.com/static-ressources/s1.png'), url('https://s3-eu-west-1.amazonaws.com/static-ressources/s2.png'), url('https://s3-eu-west-1.amazonaws.com/static-ressources/s3.png');
- // 		  z-index: 100;
- // 		  -webkit-animation: snow 10s linear infinite;
- // 		  -moz-animation: snow 10s linear infinite;
- // 		  -ms-animation: snow 10s linear infinite;
- // 		  animation: snow 10s linear infinite;
- // 		}
- // 		@keyframes snow {
- // 			  0% {background-position: 0px 0px, 0px 0px, 0px 0px;}
- // 			  100% {background-position: 500px 1000px, 200px 400px, -100px 300px;}
- // 			}
- // /* 					@keyframes snow {
- // 		  0% {background-position: 0px 0px, 0px 0px, 0px 0px;}
- // 		  50% {background-position: 500px 500px, 100px 200px, -100px 150px;}
- // 		  100% {background-position: 500px 1000px, 200px 400px, -100px 300px;}
- // 		}
- // 		@-moz-keyframes snow {
- // 		  0% {background-position: 0px 0px, 0px 0px, 0px 0px;}
- // 		  100% {background-position: 400px 1000px, 200px 400px, 100px 300px;}
- // 		}
- // 		@-webkit-keyframes snow {
- // 		  0% {background-position: 0px 0px, 0px 0px, 0px 0px;}
- // 		  100% {background-position: 500px 1000px, 200px 400px, -100px 300px;}
- // 		}
- // 		@-ms-keyframes snow {
- // 		  0% {background-position: 0px 0px, 0px 0px, 0px 0px;}
- // 		  100% {background-position: 500px 1000px, 200px 400px, -100px 300px;}
- // 		} */
-			</style>
 		<?php
 		// Max 18 foto's, willekeurig gekozen
 		$fotos = array_values(array_slice($list, 0, 18));
@@ -246,9 +207,9 @@ $postits = getPostits ();
 					<?php echo $postits[1]; // al veilige HTML: opgebouwd in getPostits() met Tools::veiligeHtml() en h() ?>
 				</div>
 
-<!-- 			<div class="row">
-				<h1 class="text-center" style="font-family: Parisienne; font-size: 4em; color:#2a3470; text-shadow: 2px 2px 8px #ffffff;">Een gelukkig en vooral gezond 2022!</h1>
-			</div> -->
+				<!-- <div class="row">
+				<h1 class="text-center" style="font-family: Parisienne; font-size: 4em; color:#2a3470; text-shadow: 2px 2px 8px #ffffff;">Een gelukkig en vooral gezond 2027!</h1>
+				</div> -->
 			</div>
 		</div>
 		<!-- Main jumbotron for a primary marketing message or call to action -->
@@ -306,7 +267,7 @@ $postits = getPostits ();
 	</main>
 
 	<?php include "includes/footer.php"; ?>
-	<div class="snow" />
+	<?php if ($kerst): ?><div class="snow"></div><?php endif; ?>
 </body>
 
 </html>
