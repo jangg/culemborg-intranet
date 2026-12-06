@@ -55,7 +55,7 @@ function naarZelf (int $id, string $soort, string $tekst): void
 	exit();
 }
 
-function maakMail (Bijeenkomst $b, string $voornaam, string $jaUrl, string $neeUrl, string $extra = ''): string
+function maakMail (Bijeenkomst $b, string $voornaam, string $jaUrl, string $neeUrl, string $extra = '', bool $herinnering = false): string
 {
 	// De knoppen zijn een tabel met inline stijlen: de enige manier waarop
 	// ze er ook in Outlook als knop uitzien. Echte <button>s en <form>s
@@ -67,6 +67,9 @@ function maakMail (Bijeenkomst $b, string $voornaam, string $jaUrl, string $neeU
 	return '<html><head></head><body style="font-family:Arial,sans-serif;font-size:15px;">'
 		. $extra
 		. '<p>Beste ' . h($voornaam) . ',</p>'
+		. ($herinnering	// dec 2026: alleen in een herinnering
+			? '<p><strong>Je hebt nog niet gereageerd op deze uitnodiging.</strong> Laat je even weten of je komt?</p>'
+			: '')
 		. '<p><strong>' . h($b->titel) . '</strong><br/>'
 		. h(ucfirst($b->wanneerTekst()))
 		. ($b->locatie !== '' ? '<br/>' . h($b->locatie) : '') . '</p>'
@@ -161,7 +164,7 @@ if ($b->id && (isset($_POST['test']) || isset($_POST['versturen'])))
 				   . 'daarom openen de knoppen de aanmeldpagina op het intranet.</p>';
 		}
 		$ok = Tools::MailRoom($curr_user->voornaam, $curr_user->emailadres, '[TEST] ' . $mailOnderwerp,
-							   maakMail($b, $curr_user->voornaam, $ja, $nee, $extra));
+							   maakMail($b, $curr_user->voornaam, $ja, $nee, $extra, $soort === 'herinnering'));
 		Tools::closeMailer();
 		if ($testmodus)
 			$regels[] = '<strong>Testmodus staat aan</strong> (MAIL_TESTMODUS in includes/configDB.php): er is géén mail verstuurd. '
@@ -190,7 +193,7 @@ if ($b->id && (isset($_POST['test']) || isset($_POST['versturen'])))
 			continue;
 		}
 		$link = LOC_WEBSITE . '/rsvp.php?t=' . $token;
-		if (Tools::MailRoom($u->voornaam, $u->emailadres, $mailOnderwerp, maakMail($b, $u->voornaam, $link . '&a=ja', $link . '&a=nee')))
+		if (Tools::MailRoom($u->voornaam, $u->emailadres, $mailOnderwerp, maakMail($b, $u->voornaam, $link . '&a=ja', $link . '&a=nee', '', $soort === 'herinnering')))
 		{
 			$u->markeerGemaild();
 			$ok++;
@@ -371,7 +374,7 @@ $tijd      = fn($t) => $t ? substr($t, 0, 5) : '';
 				<input type="radio" class="form-check-input" id="soort_herinnering" name="soort" value="herinnering" <?= $soort === 'herinnering' ? 'checked' : '' ?>>
 				<label class="form-check-label" for="soort_herinnering"><strong>Herinnering:</strong> alleen wie nog niet heeft gereageerd
 					(<?= count(array_filter($genodigden, fn($u) => $u->antwoord === '')) ?>).
-					Het onderwerp begint dan met [HERINNERING].</label>
+					Het onderwerp begint dan met [HERINNERING] en in de mail staat dat diegene nog niet heeft gereageerd.</label>
 			</div>
 			<p class="text-muted"><small>Een testmail gaat alleen naar jou (<?= h($curr_user->emailadres) ?>).
 				<?= $alGemaild ? 'Er is voor deze bijeenkomst al eerder mail verstuurd.' : 'Er is voor deze bijeenkomst nog geen mail verstuurd.' ?></small></p>
