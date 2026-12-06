@@ -23,4 +23,3 @@ includes/configDB.php
 maintenance/*.log
 
 # Aanmeldlijst voor de maatjesavond: Jan past die per keer met de hand aan op de server
-pages/presence_list.php

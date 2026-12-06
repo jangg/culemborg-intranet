@@ -186,6 +186,35 @@ class Maatje extends Person
 		}
 	}
 
+	public static function metGebruiker (): array
+	{
+		/* Dec 2026, voor de genodigden van een bijeenkomst (bijeenkomst_beheer.php):
+		   alle maatjes (niet verwijderd) die een account hebben. Dezelfde groep
+		   mensen als op het Systeem-scherm: iedereen in de tabel maatje, welk
+		   person.type ze ook hebben ('mtj' = maatje, 'ext' = extern, ...).
+		   Geeft een lijst van arrays met user_id, voornaam, tussenvoegsels,
+		   achternaam, emailadres en type, op voornaam. */
+		global $connection;
+		try
+		{
+			openDB();
+			$sql = "SELECT user.id AS user_id, person.voornaam, person.tussenvoegsels, person.achternaam,
+						person.emailadres, person.type
+					FROM user
+					JOIN person ON user.id_person = person.person_id
+					WHERE person.delind = 'n'
+					  AND EXISTS (SELECT 1 FROM maatje WHERE maatje.id_person = person.person_id)
+					ORDER BY person.voornaam, person.achternaam";
+			// EXISTS: alleen mensen die in de tabel maatje staan, en elk maar één keer
+			return $connection->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+		}
+		catch (PDOException $e)
+		{
+			error_log('Maatjes met account (maatje 6) mislukt: ' . $e->getMessage());
+			return [];
+		}
+	}
+
 	public function saveToDB () 
 	{
 		openDB();

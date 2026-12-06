@@ -25,12 +25,13 @@ $canDocs       = heeft_recht('documenten_gedeeld') || heeft_recht('documenten_ei
 				</li>
 				<li class="nav-item <?php if (basename($_SERVER['PHP_SELF']) == 'agenda.php') echo 'active'; ?>">
 					<a class="nav-link" href="/agenda.php">Agenda</a>
-				</li>				
+				</li>
 				<li class="nav-item dropdown">
 					<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">
 						Overige info
 					</a>
 					<div class="dropdown-menu">
+						<a class="dropdown-item" href="/bijeenkomsten.php">Bijeenkomsten (aan-/afmelden)</a>
 						<a class="dropdown-item" href="/faces.php">Wie is wie?</a>
 						<a class="dropdown-item" href="/nieuwsbrief.php">Nieuwsbrieven</a>
 						<a class="dropdown-item" target="_new" href="<?php echo LOC_WEBSITE_PUB ?>">Publieke website</a>
@@ -58,6 +59,7 @@ $canDocs       = heeft_recht('documenten_gedeeld') || heeft_recht('documenten_ei
 					   <?= h($canWas ? '' : 'aria-disabled="true"') ?>>de WAS</a>
 					<?php if ($canAll): /* nov 2026: alleen voor de beheerder, anderen zien het niet */ ?>
 					<div class="dropdown-divider"></div>
+					<a class="dropdown-item" href="/bijeenkomsten.php">Bijeenkomsten</a>
 					<a class="dropdown-item" href="/systeem.php">Systeem</a>
 					<?php endif; ?>
 				   </div>

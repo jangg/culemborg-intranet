@@ -32,7 +32,7 @@ define('RECHTEN', [
 	'was_lezen'                => ['WAS',        'WAS lezen'],
 	'was_wijzigen'             => ['WAS',        'WAS wijzigen (werkzoekenden, intakes)'],
 	'maatjes_wijzigen'         => ['WAS',        'Maatjes wijzigen en verwijderen'],
-	'presentie_anderen'        => ['WAS',        'Anderen aanmelden voor maatjesavonden'],
+	'presentie_anderen'        => ['WAS',        'Anderen aan-/afmelden voor bijeenkomsten'],
 	'documenten_gedeeld'       => ['Documenten', 'A. Gedeelde documenten'],
 	'documenten_eigen'         => ['Documenten', 'B. Documenten van de eigen werkzoekenden'],
 	'documenten_werkzoekenden' => ['Documenten', 'C. Documenten van alle werkzoekenden'],
