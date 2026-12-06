@@ -130,6 +130,11 @@ if ($b->id && (isset($_POST['test']) || isset($_POST['versturen'])))
 	$_SESSION['bijeenkomst_mailform'] = ['onderwerp' => $onderwerp, 'soort' => $soort];
 	if ($onderwerp === '')
 		naarZelf($b->id, 'danger', 'Vul een onderwerp in.');
+	// Dec 2026: een herinnering is in de inbox herkenbaar aan [HERINNERING] voor het onderwerp.
+	// Heeft de beheerder het er zelf al voor gezet, dan niet nog een keer.
+	$mailOnderwerp = $onderwerp;
+	if ($soort === 'herinnering' && stripos($onderwerp, '[HERINNERING]') === false)
+		$mailOnderwerp = '[HERINNERING] ' . $onderwerp;
 	if ($b->isVoorbij())
 		naarZelf($b->id, 'danger', 'Deze bijeenkomst is voorbij; er wordt geen mail meer verstuurd.');
 
@@ -155,7 +160,7 @@ if ($b->id && (isset($_POST['test']) || isset($_POST['versturen'])))
 			$extra = '<p style="background:#fff3cd;padding:8px;">TESTMAIL. Je bent zelf niet uitgenodigd, '
 				   . 'daarom openen de knoppen de aanmeldpagina op het intranet.</p>';
 		}
-		$ok = Tools::MailRoom($curr_user->voornaam, $curr_user->emailadres, '[TEST] ' . $onderwerp,
+		$ok = Tools::MailRoom($curr_user->voornaam, $curr_user->emailadres, '[TEST] ' . $mailOnderwerp,
 							   maakMail($b, $curr_user->voornaam, $ja, $nee, $extra));
 		Tools::closeMailer();
 		if ($testmodus)
@@ -185,7 +190,7 @@ if ($b->id && (isset($_POST['test']) || isset($_POST['versturen'])))
 			continue;
 		}
 		$link = LOC_WEBSITE . '/rsvp.php?t=' . $token;
-		if (Tools::MailRoom($u->voornaam, $u->emailadres, $onderwerp, maakMail($b, $u->voornaam, $link . '&a=ja', $link . '&a=nee')))
+		if (Tools::MailRoom($u->voornaam, $u->emailadres, $mailOnderwerp, maakMail($b, $u->voornaam, $link . '&a=ja', $link . '&a=nee')))
 		{
 			$u->markeerGemaild();
 			$ok++;
@@ -365,7 +370,8 @@ $tijd      = fn($t) => $t ? substr($t, 0, 5) : '';
 			<div class="form-check mb-2">
 				<input type="radio" class="form-check-input" id="soort_herinnering" name="soort" value="herinnering" <?= $soort === 'herinnering' ? 'checked' : '' ?>>
 				<label class="form-check-label" for="soort_herinnering"><strong>Herinnering:</strong> alleen wie nog niet heeft gereageerd
-					(<?= count(array_filter($genodigden, fn($u) => $u->antwoord === '')) ?>).</label>
+					(<?= count(array_filter($genodigden, fn($u) => $u->antwoord === '')) ?>).
+					Het onderwerp begint dan met [HERINNERING].</label>
 			</div>
 			<p class="text-muted"><small>Een testmail gaat alleen naar jou (<?= h($curr_user->emailadres) ?>).
 				<?= $alGemaild ? 'Er is voor deze bijeenkomst al eerder mail verstuurd.' : 'Er is voor deze bijeenkomst nog geen mail verstuurd.' ?></small></p>
