@@ -46,7 +46,8 @@ $jarigeWkzs = $wkzsColl->jarigeWkzs();
 $jarigen = array_merge($jarigeMaatjes, $jarigeWkzs);
 if (empty($jarigen))
 	{
-		Tools::MailRoom ('Coordinatoren', 'coordinatoren@jobhulpculemborg.nl', 'Verjaardagen', 'We kunnen geen jarigen vinden vandaag. Jammer!');
+		// Tools::MailRoom ('Coordinatoren', 'coordinatoren@jobhulpculemborg.nl', 'Verjaardagen', 'We kunnen geen jarigen vinden vandaag. Jammer!');
+		Tools::MailRoom ('Beheerder', 'support@jobhulpculemborg.nl', 'Verjaardagen', 'We kunnen geen jarigen vinden vandaag. Jammer!');
 		Tools::closeMailer();
 		// echo "We kunnen geen jarigen vinden vandaag. Jammer!\n";
 		exit();
