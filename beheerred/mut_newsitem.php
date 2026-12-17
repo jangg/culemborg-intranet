@@ -49,6 +49,7 @@ $user_created = new User("id", $newsitem->id_user_created);
 		thead {
 			text-align: left;
 		}
+		.pic-row td { vertical-align: middle; }
 	</style>				
 	</head>
 	<body style="background-color: #dddddd;">
@@ -157,74 +158,78 @@ $user_created = new User("id", $newsitem->id_user_created);
 						</div>
 						<input id="datetime_pub_extern" type="text" name="datetime_pub_extern" class="form-control" value="<?php echo h($newsitem->datetime_pub_extern) ?>">
 					</div>
-					<div class="input-group input-group-sm mb-1">
-						<div class="input-group-prepend" style="width: 30%;">
-						  <span class="input-group-text" style="width: 100%;">Image filenaam 1</span>
-						</div>
-						<select class="form-control" name="picfile1" id="picfile1">
-							<option value="">--</option>
-							<?php foreach ($files as $file): ?>
-							<?php if (is_file($directory . "/" . $file)): ?>
-							<option value="<?php echo h($file) ?>" <?php if ($newsitem->picfile1 == $file) {echo " selected";} ?>>
-							<?php echo h($file) ?>
-							</option>
-							<?php endif; ?>
-							<?php endforeach; ?>
-						</select>
+					<!-- ── Afbeeldingen (dec 2026, zoals smvintra) ─────── -->
+					<div class="row header rounded text-white p-1 m-1 mt-3" style="background-color: #304280;">
+						<h4 class="mx-auto">Afbeeldingen</h4>
 					</div>
-					<div class="input-group input-group-sm mb-1">
-						<div class="input-group-prepend" style="width: 30%;">
-						  <span class="input-group-text" style="width: 100%;">Image filenaam 2</span>
-						</div>
-						<select class="form-control" name="picfile2" id="picfile2">
-							<option value="">--</option>
-							<?php foreach ($files as $file): ?>
-							<?php if (is_file($directory . "/" . $file)): ?>
-							<option value="<?php echo h($file) ?>" <?php if ($newsitem->picfile2 == $file) {echo " selected";} ?>>
-							<?php echo h($file) ?>
-							</option>
-							<?php endif; ?>
-							<?php endforeach; ?>
-						</select>
-					</div>
-					<div class="input-group input-group-sm mb-1">
-						<div class="input-group-prepend" style="width: 30%;">
-						  <span class="input-group-text" style="width: 100%;">Image filenaam 3</span>
-						</div>
-						<select class="form-control" name="picfile3" id="picfile3">
-							<option value="">--</option>
-							<?php foreach ($files as $file): ?>
-							<?php if (is_file($directory . "/" . $file)): ?>
-							<option value="<?php echo h($file) ?>" <?php if ($newsitem->picfile3 == $file) {echo " selected";} ?>>
-							<?php echo h($file) ?>
-							</option>
-							<?php endif; ?>
-							<?php endforeach; ?>
-						</select>
-					</div>
-					<div class="input-group input-group-sm mb-1">
-						<div class="input-group-prepend" style="width: 30%;">
-						  <span class="input-group-text" style="width: 100%;">Image filenaam 4</span>
-						</div>
-						<input id="picfile4" type="text" name="picfile4" class="form-control" value="<?php echo h($newsitem->picfile4) ?>">
-					</div>
-					<!-- <div class="input-group input-group-sm mb-2">
-						<!-- <div class="input-group-prepend" style="width: 30%;">
-						  <span class="input-group-text text-left text-wrap" style="width: 100%;">Nieuwsplaatje</span>
-						</div> -->
-						<!-- <div class="input-group mb-3 px-2 py-2 bg-white shadow-sm"> --
-							<input id="upload" type="file" onchange="readURL(this);" name="chooseimage" class="form-control border-0">
-							<label id="upload-label" for="upload" class="font-weight-light text-muted">Kies een plaatje</label>
-							<div class="input-group-append">
-								<label for="upload" class="btn btn-light m-0 px-4"> <i class="fa fa-cloud-upload mr-2 text-muted text-dark"></i><small class="text-uppercase font-weight-bold text-muted">Kies een plaatje</small></label>
-							</div>
-							<!-- Uploaded image area-->
-							
-						<!-- </div> --
-						<span class="font-italic text-white text-center">De foto wordt hier weergegeven.</span>
-						<div class="image-area mt-4"><img id="imageResult" src="#" alt="" class="img-fluid rounded shadow-sm mx-auto d-block"></div>
-					</div> -->
-					
+					<p class="small text-muted mb-1">
+						De eerste afbeelding staat boven de tekst, de andere eronder.
+						<b>Ruimte erboven</b> is de witruimte boven de afbeelding, in regels
+						(0 = geen, 1 = één regel, 1,5 = anderhalve regel).
+					</p>
+
+					<table class="table table-sm table-bordered" id="pics-table">
+						<thead class="thead-dark">
+							<tr>
+								<th style="width: 4%;">#</th>
+								<th>Afbeelding</th>
+								<th style="width: 12%;">Breedte (%)</th>
+								<th style="width: 12%;">Positie</th>
+								<th style="width: 14%;">Ruimte erboven (regels)</th>
+								<th style="width: 6%;"></th>
+							</tr>
+						</thead>
+						<tbody id="pics-tbody">
+						<?php foreach ($newsitem->pics as $i => $pic): ?>
+							<tr class="pic-row">
+								<td class="pic-nr text-center"><?= $i + 1 ?></td>
+								<td>
+									<select name="pics[<?= $i ?>][picfile]"
+											class="form-control form-control-sm">
+										<option value="">--</option>
+										<?php foreach ($files as $file): ?>
+										<option value="<?= h($file) ?>"
+											<?= $pic['picfile'] === $file ? 'selected' : '' ?>>
+											<?= h($file) ?>
+										</option>
+										<?php endforeach; ?>
+									</select>
+								</td>
+								<td>
+									<input type="number"
+										   name="pics[<?= $i ?>][width]"
+										   class="form-control form-control-sm"
+										   value="<?= (int)($pic['width'] ?? 50) ?>"
+										   min="10" max="100">
+								</td>
+								<td>
+									<select name="pics[<?= $i ?>][positie]"
+											class="form-control form-control-sm">
+										<option value="r" <?= ($pic['positie'] ?? 'r') === 'r' ? 'selected' : '' ?>>Rechts</option>
+										<option value="l" <?= ($pic['positie'] ?? 'r') === 'l' ? 'selected' : '' ?>>Links</option>
+									</select>
+								</td>
+								<td>
+									<input type="number"
+										   name="pics[<?= $i ?>][marge]"
+										   class="form-control form-control-sm"
+										   value="<?= h(rtrim(rtrim(number_format((float)($pic['marge'] ?? 0), 1, '.', ''), '0'), '.')) ?>"
+										   min="0" max="10" step="0.5">
+								</td>
+								<td class="text-center">
+									<button type="button"
+											class="btn btn-danger btn-sm remove-pic-btn"
+											title="Verwijder">&times;</button>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+
+					<button type="button" id="add-pic-btn" class="btn btn-secondary btn-sm mb-3">
+						<i class="fas fa-plus"></i> Afbeelding toevoegen
+					</button>
+
 					<div class="forms-group my-3">
 						  <button name="saveNiBut" value="bewaar" type="submit" class="btn btn-primary btn-width btn-sm">Bewaar</button>
 						  <button name="backNiBut" value="back" type="submit" class="btn btn-secondary btn-width btn-sm">Terug</button>
@@ -283,39 +288,79 @@ $user_created = new User("id", $newsitem->id_user_created);
 		
 			$('div.ui-datepicker').css({ fontSize: '0.8em' });
 		});
-		/*  ==========================================
-			SHOW UPLOADED IMAGE
-			* ========================================== */
-			function readURL(input) {
-				if (input.files && input.files[0]) {
-					var reader = new FileReader();
-			
-					reader.onload = function (e) {
-						$('#imageResult')
-							.attr('src', e.target.result);
-					};
-					reader.readAsDataURL(input.files[0]);
-				}
-			}
-			
-			$(function () {
-				$('#upload').on('change', function () {
-					readURL(input);
+		// ── Afbeeldingen beheer (dec 2026, zoals smvintra) ─────────
+
+		// Bestandsnamen vanuit PHP meegeven als JSON-array
+		const fileNames = <?= json_encode(array_values($files), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+
+		/** Bouw de <option>-regels voor de keuzelijst met afbeeldingen */
+		function buildOptions(selected = '') {
+			let html = '<option value="">--</option>';
+			fileNames.forEach(f => {
+				const sel = f === selected ? ' selected' : '';
+				const esc = f.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+				html += `<option value="${esc}"${sel}>${esc}</option>`;
+			});
+			return html;
+		}
+
+		/** Hernummer alle rijen en pas de name-attributen aan (pics[0], pics[1], ...) */
+		function renumberRows() {
+			document.querySelectorAll('#pics-tbody .pic-row').forEach((row, idx) => {
+				row.querySelector('.pic-nr').textContent = idx + 1;
+				row.querySelectorAll('[name]').forEach(el => {
+					el.name = el.name.replace(/pics\[\d+\]/, `pics[${idx}]`);
 				});
 			});
-			
-			/*  ==========================================
-				SHOW UPLOADED IMAGE NAME
-			* ========================================== */
-			var input = document.getElementById('upload');
-			var infoArea = document.getElementById('upload-label');
-			
-			input.addEventListener('change', function () {
-			  if (this.files && this.files.length > 0) {
-				var fileName = this.files[0].name;
-				infoArea.textContent = 'File name: ' + fileName;
-			  }
+		}
+
+		/** Verwijder-knop koppelen */
+		function attachRemove(btn) {
+			btn.addEventListener('click', () => {
+				btn.closest('.pic-row').remove();
+				renumberRows();
 			});
+		}
+
+		// Koppel aan bestaande rijen
+		document.querySelectorAll('.remove-pic-btn').forEach(attachRemove);
+
+		// Nieuwe rij toevoegen
+		document.getElementById('add-pic-btn').addEventListener('click', () => {
+			const tbody = document.getElementById('pics-tbody');
+			const idx   = tbody.querySelectorAll('.pic-row').length;
+			const tr    = document.createElement('tr');
+			tr.className = 'pic-row';
+			tr.innerHTML = `
+				<td class="pic-nr text-center">${idx + 1}</td>
+				<td>
+					<select name="pics[${idx}][picfile]" class="form-control form-control-sm">
+						${buildOptions()}
+					</select>
+				</td>
+				<td>
+					<input type="number" name="pics[${idx}][width]"
+						   class="form-control form-control-sm"
+						   value="50" min="10" max="100">
+				</td>
+				<td>
+					<select name="pics[${idx}][positie]" class="form-control form-control-sm">
+						<option value="r" selected>Rechts</option>
+						<option value="l">Links</option>
+					</select>
+				</td>
+				<td>
+					<input type="number" name="pics[${idx}][marge]"
+						   class="form-control form-control-sm"
+						   value="1" min="0" max="10" step="0.5">
+				</td>
+				<td class="text-center">
+					<button type="button" class="btn btn-danger btn-sm remove-pic-btn"
+							title="Verwijder">&times;</button>
+				</td>`;
+			tbody.appendChild(tr);
+			attachRemove(tr.querySelector('.remove-pic-btn'));
+		});
 		</script>
 
 	</body>

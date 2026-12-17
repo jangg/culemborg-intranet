@@ -49,6 +49,99 @@ function getPostits ()
 }
 
 /******************************************************/
+/****   Lege alinea's en witregels aan het eind van een tekst weghalen (dec 2026)
+/****   Summernote maakt na een Enter achter de laatste zin een lege
+/****   <p><br></p>; die gaf extra ruimte tussen de tekst en de button.
+/******************************************************/
+
+function zonderLegeEinde (string $html): string
+{
+	if (trim($html) === '') {
+		return '';
+	}
+	// Inlezen met DOMDocument, net als Tools::veiligeHtml(). Dan hoeven we niet
+	// te raden hoe de lege regel eruitziet (<p><br></p>, <p><span><br></span></p>,
+	// <div>&nbsp;</div>, ...): we kijken gewoon of er nog tekst of een plaatje in zit.
+	$doc = new DOMDocument();
+	$oud = libxml_use_internal_errors(true);
+	$doc->loadHTML('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><div id="zle">'
+		. $html . '</div></body></html>');
+	libxml_clear_errors();
+	libxml_use_internal_errors($oud);
+
+	$wortel = $doc->getElementById('zle');
+	if ($wortel === null) {
+		return $html;
+	}
+
+	// Van achteren naar voren: lege knopen weghalen tot we iets met inhoud tegenkomen
+	while ($wortel->lastChild !== null) {
+		$knoop = $wortel->lastChild;
+		// Tekst zonder spaties en zonder harde spatie (U+00A0)
+		$tekst = trim(str_replace("\u{00A0}", ' ', $knoop->textContent));
+		$heeftBeeld = $knoop instanceof DOMElement
+			&& ($knoop->nodeName === 'img'
+				|| $knoop->getElementsByTagName('img')->length > 0
+				|| $knoop->getElementsByTagName('iframe')->length > 0
+				|| $knoop->getElementsByTagName('table')->length > 0);
+		if ($tekst !== '' || $heeftBeeld) {
+			break;
+		}
+		$wortel->removeChild($knoop);	// lege alinea, <br>, losse spaties, ...
+	}
+
+	$uit = '';
+	foreach ($wortel->childNodes as $kind) {
+		$uit .= $doc->saveHTML($kind);
+	}
+	return $uit;
+}
+
+/******************************************************/
+/****   HTML voor één afbeelding bij een nieuwsbericht (dec 2026)
+/****   width = breedte in %, positie l/r, marge = ruimte erboven in regels
+/****   $onderVorige: true = onder de vorige afbeelding (2e, 3e, ...)
+/****   $laatste: true = laatste afbeelding (krijgt 1rem ruimte eronder)
+/******************************************************/
+
+function nieuwsFiguur (array $pic, bool $onderVorige = false, bool $laatste = true): string
+{
+	$width    = max(10, min(100, (int)($pic['width'] ?? 70)));
+	$place    = ($pic['positie'] ?? 'r') === 'l' ? 'left' : 'right';
+	$marginpl = $place === 'left' ? 'right' : 'left';	// ruimte aan de kant van de tekst
+	$margin   = $width !== 100 ? 15 : 0;
+	$marge    = max(0, min(10, (float)($pic['marge'] ?? 0)));
+
+	// Ruimte erboven in regelhoogtes. De eenheid "lh" (= 1 regelhoogte) kennen
+	// alle nieuwe browsers; een oudere browser slaat die regel over en gebruikt
+	// dan de eerste (1 regel = 1,5 rem, de regelhoogte van Bootstrap).
+	$m      = rtrim(rtrim(number_format($marge, 2, '.', ''), '0'), '.');
+	$mRem   = rtrim(rtrim(number_format($marge * 1.5, 2, '.', ''), '0'), '.');
+	$boven  = 'margin-top: ' . $mRem . 'rem; margin-top: ' . $m . 'lh;';
+
+	// Tweede, derde ... afbeelding: niet naast maar ónder de vorige zetten.
+	// clear: both laat een zwevende afbeelding pas beginnen onder alle
+	// zwevende afbeeldingen erboven (links én rechts).
+	if ($onderVorige) {
+		$boven .= ' clear: both;';
+	}
+
+	// Ruimte onder de afbeelding. Bootstrap geeft een figure 1rem en het
+	// plaatje 0,5rem eronder; dat zetten we zelf, zodat de ruimte tussen twee
+	// afbeeldingen precies de ingestelde marge is. Alleen de laatste krijgt
+	// 1rem (net als een alinea), voor de afstand tot de tekst of de button.
+	$boven .= ' margin-bottom: ' . ($laatste ? '1rem' : '0') . ';';
+
+	return '
+					<figure class="figure float-' . $place . '"
+							style="width: ' . $width . '%; margin-' . $marginpl . ': ' . $margin . 'px; ' . $boven . '">
+						<img src="img/' . h($pic['picfile'] ?? '') . '"
+							 class="figure-img img-fluid mb-0"
+							 alt="' . h(LOC_NAME) . '">
+					</figure>';
+}
+
+/******************************************************/
 /****   functie die HTML voor de berichten maakt
 /******************************************************/
 
@@ -69,38 +162,35 @@ function getMsgs ($number, $naam)
 	{
 		// Geen 'datum intern' ingevuld (null)? Dan de datum van vandaag ('now').
 		$datum = new DateTimeImmutable($newsitem->datetime_pub_intern ?? 'now');
-		$width = 100;
-		$place = 'left';
-		
-		$marginpl = 'left';		
-		if ($width != 100)
-		{
-			$margin = 15;
-			if ($place == 'left')
-				$marginpl = 'right';
-		} else
-			$margin = 0;
+
 		$newsitemHTML[$n] = '
 					<h3 class="bluefont">' . Tools::veiligeHtml($newsitem->titel) . '</h3>
-					<h5 class="bluefont">' . Tools::nlDatumLang($datum) . '</h5>'
-					;
-		
-		if ($newsitem->picfile1 <> '') {			
-			$newsitemHTML[$n] .= '				
-						<figure class="figure float-' . $place . '" style="width: ' . $width . '%; margin-' . $marginpl . ': ' . $margin . 'px;">
-						<img src="/img/' . h($newsitem->picfile1) . '" class="figure-img img-fluid" alt="' . LOC_NAME .  '">
-						</figure>';
+					<h5 class="bluefont">' . Tools::nlDatumLang($datum) . '</h5>';
+
+		// ── Afbeeldingen (dec 2026) ─────────────────────────────
+		// Alle afbeeldingen staan vóór de tekst, onder elkaar: de eerste
+		// bovenaan, elke volgende onder de vorige (clear: both), met de
+		// ingestelde ruimte erboven. De tekst loopt ernaast.
+		$aantal = count($newsitem->pics);
+		foreach (array_values($newsitem->pics) as $nr => $pic) {
+			$newsitemHTML[$n] .= nieuwsFiguur($pic, $nr > 0, $nr === $aantal - 1);
 		}
-		
+
 		$newsitemHTML[$n] .=
-					Tools::opmaakHtml($newsitem->tekst_kort);	// HTML uit Summernote, gefilterd
-					
+					zonderLegeEinde(Tools::opmaakHtml($newsitem->tekst_kort));	// HTML uit Summernote, gefilterd
+
+		// Pas verder onder de tekst én onder de laatste afbeelding,
+		// wat het laagst eindigt. Daarna komt de button (als die er is).
+		// De laatste alinea of afbeelding heeft al 1rem marge eronder;
+		// met 0,5rem erbij is de ruimte tot de button één regel (1,5rem).
+		$newsitemHTML[$n] .= '<div style="clear: both; padding-top: 0.5rem;"></div>';
+
 		if ($newsitem->tekst_knop <> '' && $newsitem->link_knop <> '')
 		{
 			$newsitemHTML[$n] .= '
-			<p><br/><a class="btn btn-primary" href="' . h($newsitem->link_knop) . '" role="button">' . h($newsitem->tekst_knop) . ' &raquo;</a></p>';
+			<p><a class="btn btn-primary" href="' . h($newsitem->link_knop) . '" role="button">' . h($newsitem->tekst_knop) . ' &raquo;</a></p>';
 		}
-		
+
 		$n++;
 	}
 	return $newsitemHTML;
